@@ -20,13 +20,13 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-require_submodule() {
-    if [ ! -e tkf-mixdom/tkf/preamble-shared.tex ]; then
-        echo "ERROR: tkf-mixdom submodule not initialised." >&2
-        echo "From ~/tkf-dp/: git submodule update --init --recursive" >&2
-        exit 1
-    fi
-}
+# The supplement stopped inputting the submodule's LaTeX in the
+# 2026-12-28 white-paper split, and there is no main.tex here, so no
+# document in this directory needs the submodule at all. The guard that
+# used to require it is gone: it checked tkf-mixdom/tkf/preamble-shared.tex,
+# which the split renamed to tex/, and it would now refuse to build a
+# document that does not need the file. The submodule is still pinned,
+# for the code.
 
 build_one() {
     # Run pdflatex+bibtex+pdflatex+pdflatex on a single document.
@@ -36,12 +36,10 @@ build_one() {
         echo "WARN: ${base}.tex not found; skipping." >&2
         return 0
     fi
-    require_submodule
-    # TEXINPUTS lets pdflatex find files \input'd by submodule bodies
-    # using relative paths (e.g. lhopital-limits.tex \input{joint-vs-conditional}).
     # Leading colon means "search this in addition to the default path".
-    export TEXINPUTS=".:./tkf-mixdom/tkf:${TEXINPUTS:-}"
-    export BIBINPUTS=".:./tkf-mixdom/tkf:${BIBINPUTS:-}"
+    # The submodule paths these used to carry went with the split.
+    export TEXINPUTS=".:${TEXINPUTS:-}"
+    export BIBINPUTS=".:${BIBINPUTS:-}"
     echo "==> pdflatex ${base} (1/3)"
     pdflatex -interaction=nonstopmode -halt-on-error "${base}.tex" \
         > "${base}.build.log" 2>&1 || \

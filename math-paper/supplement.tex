@@ -5,16 +5,16 @@
 % (Annabel Large & Ian Holmes, 2026).
 %
 % This file is the long technical appendix referenced by the
-% 10-page main paper at ./main.tex. It quotes large blocks of
-% the two companion manuscripts:
+% 10-page main paper at ./main.tex.
 %
-%   - tkf-mixdom (Holmes, "Sufficient Statistics of
-%     Insertion-Deletion Models"; Holmes & Large, "Accurate
-%     Reconstruction of Evolutionary Ancestors") via the
-%     ./tkf-mixdom git submodule;
-%   - tkf-dp (Holmes, "A TKF Model with Dirichlet-Process
-%     Coevolutionary Couplings"), curated into local
-%     appendix-E.tex / appendix-F.tex files.
+% Until 2026-12-28 it also carried the TKF and MixDom foundations,
+% \input from the ./tkf-mixdom submodule. Those are now The
+% TKF-MixDom White Paper, built in that repository from
+% tex/tkf-mixdom-whitepaper.tex and published alongside this
+% document. This file \inputs nothing from the submodule; the
+% submodule is pinned so the repository's code is available, not
+% its LaTeX. Its own appendices are the local appendix-tkfdp.tex
+% and appendix-infinite-phmm.tex.
 %
 % Build via:   ./build.sh --supp
 % =============================================================
@@ -41,9 +41,7 @@
 % Graphics paths: same as main.tex so figures in the submodule
 % resolve.
 \graphicspath{%
-  {./tkf-mixdom/python/experiments/figures/}%
   {./figures/}%
-  {./math-paper/tkf-mixdom/python/experiments/figures/}%
   {./math-paper/figures/}%
 }
 
@@ -414,40 +412,17 @@
 \begin{abstract}
 \noindent
 This supplement collects the long technical derivations referenced
-by the main paper. It is organised into five appendices that mirror
-the conceptual ladder of the main text. Appendix~\ref{app:bdi}
-develops the finite-state CTMC and the linear birth--death--immigration
-process, derives the closed-form bridge-expectation and Fisher-score
-sufficient statistics for TKF91 and TKF92, resolves the L'H\^opital
-singularity at $\insrate{}={}\delrate$, and discusses the
-relationship between TKF92 and the latent-boundary-free General
-Geometric Indel (GGI) model. Appendix~\ref{app:em} collects the
-closed-form substitution M-steps for TKF91 / TKF92 / \MixDom\ in
-their many GTR specialisations, the stochastic-variational
-Baum--Welch loop with its convergence theorem and linearised
-analysis at stationarity, Maraschino (the TKF92 cherry-distilled
-generalisation of CherryML) and its tree-level inference algorithms
-(FSA, BeamASR, VarAnc, svi-VarAnc), the mixture-of-trees
-variational ancestral presence/absence inference, and the
-structural bias of the BP cumulant under a column-factorised
-variational field. Appendix~\ref{app:recursive} develops the
-recursive TKF family: \MixDom, the
-hierarchical-mixture-of-domains generalisation of TKF92, with its
-exact closed-form M-step via six-step chain restoration through a
-fully exploded null-state model; the order-1 Maraschino adjacency
-distillation; algebraic distillation of \MixDom; the
-\MixDom-specific SVI-BW convergence considerations; the tree-level
-VEM and ancestral-reconstruction algorithms; the generalised
-phylo-HMM; the labeled-\MixDom\ Singlet and WFST; and the
-recursive-grammar-elaboration rules together with worked recursive
-examples (L-TKF, TKFST, TKFStack, TKF-Genome).
-Appendix~\ref{app:tkfdp} develops the TKF-DP generative model, the
+by the main paper. The TKF and \MixDom\ foundations it builds on
+were part of this document until December 2026 and are now a
+companion, \emph{The TKF-MixDom White Paper}, published alongside
+it; \cref{app:whitepaper} says what moved there.
+\Cref{app:tkfdp} develops the TKF-DP generative model, the
 class-level path-measure variational likelihood with pairwise
-bridge expectations, the time-indexed gravestone-augmented pair SCFG,
-the SVI inference loop, and the pairwise alignment postprocessing
-landscape. Appendix~\ref{app:phmm} develops the infinite Pair HMM
-as the principled fixed point and the Gibbs+MH+replica-exchange
-MCMC sampler that draws from it.
+bridge expectations, the time-indexed gravestone-augmented pair
+SCFG, the SVI inference loop, and the pairwise alignment
+postprocessing landscape. \Cref{app:phmm} develops the infinite
+Pair HMM as the principled fixed point and the Gibbs, MH and
+replica-exchange MCMC sampler that draws from it.
 \end{abstract}
 
 \tableofcontents
@@ -460,7 +435,9 @@ MCMC sampler that draws from it.
 \addcontentsline{toc}{section}{Common notation}
 
 \noindent Several important symbols and their cross-appendix
-conventions are collected below.
+conventions are collected below. Symbols of the TKF and \MixDom\
+machinery are defined in the companion white paper
+(\cref{app:whitepaper}).
 
 \begin{center}
 \small
@@ -468,20 +445,10 @@ conventions are collected below.
 \toprule
 \textbf{Symbol} & \textbf{Meaning} & \textbf{First defined} \\
 \midrule
-$\insrate, \delrate$ & TKF insertion / deletion rates (per link) & \S\ref{app:bdi} \\
-$\ext$ & TKF92 fragment-extension probability & \S\ref{app:bdi} \\
-$\alphabet$ & residue alphabet ($A = |\alphabet| = 20$ for proteins) & \S\ref{app:bdi} \\
-$\eqm, \exch, \symsub$ & GTR stationary, asymmetric, exchangeability matrices & \S\ref{app:bdi} \\
-$\revsub$ & substitution rate matrix (generator) & \S\ref{app:bdi} \\
-$\dom, \frag, \class$ & domain, fragment, and substitution-class indices (\MixDom) & \S\ref{app:recursive} \\
 $\eta_s$ & per-site gamma rate multiplier & \S\ref{app:tkfdp} \\
 $z_s, c_s, h_{cc'}$ & key, site-class, Potts-atom indices (TKF-DP) & \S\ref{app:tkfdp} \\
 $\alpha_z, \alpha_c, \alpha_H$ & key/class/atom Dirichlet-process concentrations & \S\ref{app:tkfdp} \\
 $\Q, \Hh$ & generator and Potts coupling tensor & \S\ref{app:tkfdp} \\
-$\tkftrans$ & TKF91 Pair HMM transition matrix & \S\ref{app:bdi} \\
-$\exptrans$ & exploded $7{\times}7$ \MixDom\ top-level transitions with null states & \S\ref{app:recursive} \\
-$\nonemptytrans$ & effective $5{\times}5$ \MixDom\ top-level matrix (nulls summed out) & \S\ref{app:recursive} \\
-$\transnest$ & final nested \MixDom\ Pair HMM transition matrix & \S\ref{app:recursive} \\
 $N_a, N_g$ & alive / gravestone counts (TKF-DP) & \S\ref{app:tkfdp} \\
 $F_0, F_1, F_2$ & TKF92 Pair HMM 0/1/2-cell marginal partition functions & \S\ref{app:phmm} \\
 $\pi_{\!M}$ & CRP partition of Match cells (infinite Pair HMM) & \S\ref{app:phmm} \\
@@ -492,155 +459,35 @@ $\pi_{\!M}$ & CRP partition of Match cells (infinite Pair HMM) & \S\ref{app:phmm
 \appendix
 
 % =============================================================
-\section{BDI and TKF foundations}
-\label{app:bdi}
+% The TKF and MixDom appendices moved out of this supplement on
+% 2026-12-28. Everything that is not about the Dirichlet process now
+% lives in The TKF-MixDom White Paper, built from
+% tkf-mixdom/tex/tkf-mixdom-whitepaper.tex and published alongside
+% this document at tkfdp.net. This file no longer \inputs anything
+% from the submodule; the submodule is pinned for its code.
 % =============================================================
 
-This appendix builds the foundations on which the rest of the
-supplement rests. We develop the finite-state continuous-time
-Markov chain (CTMC) sufficient statistics; the linear
-birth--death--immigration (BDI) process and its
-endpoint-conditioned sufficient statistics via the Fisher score
-identity; the TKF91 model as a factorisation of these; its
-finite-state machine representations; the TKF92 generalisation;
-the explicit $6{\times}6$ WFST derivation by Pair-HMM-over-Singlet
-division; the L'H\^opital limits at
-$\insrate{=}\delrate$ that close the $0/0$ singularity in the
-score identity; and a discussion of how the latent-boundary TKF92
-model relates to the latent-boundary-free General Geometric Indel
-(GGI) model via moment matching.
+\section{Where the TKF and \MixDom\ derivations live}
+\label{app:whitepaper}
 
-% The SVI-BW subsection has been factored out of body-tkf91.tex into
-% its own file (svb-tkf91.tex), so it only appears once in this
-% supplement -- under Appendix B.2 below.
-\demote
-\input{tkf-mixdom/tkf/body-tkf91.tex}
-\input{tkf-mixdom/tkf/body-tkf92.tex}
-\input{tkf-mixdom/tkf/mixfrag.tex}
-\input{tkf-mixdom/tkf/tkf92-wfst-derivation.tex}
-\input{tkf-mixdom/tkf/lhopital-limits.tex}
-\input{tkf-mixdom/tkf/score-derivatives.tex}
-\input{appendix-ggi.tex}
-% Composition / relative-entropy fit / renormalization, ending with the
-% instantaneous GGI flow. Under \demote its \section{} becomes the final
-% subsection of this appendix (its inner \subsections -> subsubsections).
-\input{tkf-mixdom/tkf/composition-renormalization.tex}
-\restore
+The foundations this appendix rests on are developed in a companion
+document, \emph{The TKF-MixDom White Paper}, which is published
+alongside this supplement. It covers the finite-state CTMC and the
+linear birth--death--immigration process, the endpoint-conditioned
+sufficient statistics of TKF91 and TKF92 and the score identity that
+yields them in closed form, the removable singularity at
+$\insrate=\delrate$, the General Geometric Indel model, the
+closed-form substitution and indel M-steps, the
+stochastic-variational Baum--Welch loop and its convergence
+analysis, cherry-count distillation, the tree-level inference
+algorithms, and the recursive TKF family including \MixDom\ and the
+grammar-elaboration rules.
 
-% =============================================================
-\section{EM, composite likelihoods, and variational inference}
-\label{app:em}
-% =============================================================
-
-Building on Appendix~\ref{app:bdi}, this appendix develops the
-M-step and variational-inference machinery for TKF91 / TKF92 /
-\MixDom\ at full generality. First, closed-form GTR substitution
-M-steps in their many specialisations (JC69, K80, F81, HKY85, GTR,
-GY94, plus rate-rescaling, tied-equilibria, and mixture-of-GTR
-variants); then the stochastic variational Baum--Welch (SVI-BW)
-loop with its convergence theorem (ELBO derivation,
-natural-gradient updates, minibatch variance bounds), the
-linearised analysis at stationarity, Maraschino as the cherry-count
-distillation of TKF92, the tree-level inference algorithms it
-composes with (FSA, BeamASR, VarAnc, svi-VarAnc), the
-mixture-of-trees variational ancestral presence/absence inference,
-and the structural-bias analysis of the BP cumulant under a
-column-factorised variational field.
-
-\demote
-\input{tkf-mixdom/tkf/substitution-mstep.tex}
-\input{tkf-mixdom/tkf/svb-tkf91.tex}
-\input{tkf-mixdom/tkf/svb-convergence.tex}
-\input{tkf-mixdom/tkf/body-maraschino-main.tex}
-\input{tkf-mixdom/tkf/body-tkf-inference.tex}
-\input{tkf-mixdom/tkf/mixfrag-cherrytrain.tex}
-\input{tkf-mixdom/tkf/varanc-presence.tex}
-\input{tkf-mixdom/tkf/varanc-bias-appendix.tex}
-\restore
-
-% =============================================================
-\section{Recursive TKF}
-\label{app:recursive}
-% =============================================================
-
-\MixDom\ adds two levels of nested mixture structure on top of
-TKF92: a top-level TKF91 process governing domain births and
-deaths, and per-domain TKF92 processes governing fragments
-within. Each fragment also carries a substitution-class index.
-The exact Baum--Welch M-step proceeds via a six-step
-chain-restoration identity through a fully exploded null-state
-model. The same nesting pattern --- a parent BDI / TKF process
-emitting child fragments that themselves carry latent class /
-domain / structure indices --- supports a family of recursive TKF
-models that this appendix collects: \MixDom, its order-1 Maraschino
-adjacency distillation, the algebraic full-Woodbury distillation,
-the \MixDom-specific SVI-BW convergence theory, the tree-level VEM
-and ancestral-reconstruction algorithms, the generalised
-phylo-HMM, the formal
-recursive-grammar-elaboration rules, and four worked recursive
-examples (L-TKF, TKFST, TKFStack, TKF-Genome).
-
-\demote
-\input{tkf-mixdom/tkf/body-mixdom.tex}
-\input{tkf-mixdom/tkf/body-mixdom-inference.tex}
-\input{tkf-mixdom/tkf/mixdom-algorithms.tex}
-\input{tkf-mixdom/tkf/exploded-mixdom.tex}
-% Rename the maraschino.tex top-level section
-% (``Maraschino Cherries: Distilled Pairwise Alignments'') to
-% ``Order-1 Maraschino: Distilled Adjacency Frequencies'' for this
-% supplement, since the source file lives in a read-only submodule.
-% We do this by emitting the renamed heading ourselves (we emit a
-% \section, which under \demote is aliased to \subsection -- thus
-% rendering as a C.x subsection) and turning the first \section{...}
-% of the inputted file into a no-op.
-% RENAMED FROM: \section{Maraschino Cherries: Distilled Pairwise Alignments}
-\section{Order-1 Maraschino: Distilled Adjacency Frequencies}
-\label{sec:order1-maraschino-renamed}
-{%
-  \let\OrigSectionDemoted\section
-  \renewcommand{\section}[1]{}%
-  \input{tkf-mixdom/tkf/maraschino.tex}%
-  \let\section\OrigSectionDemoted
-}
-\input{tkf-mixdom/tkf/algebraic-distillation.tex}
-\input{tkf-mixdom/tkf/svb-convergence-mixdom.tex}
-\input{tkf-mixdom/tkf/partition-recon.tex}
-% toplevel-composition.tex cross-references the general epsilon-elimination
-% of grammar-elaboration.tex, which this document includes and the
-% standalone MixDom paper does not; the flag gates that one reference.
-\newcommand\HASGRAMMARELAB{1}
-% Guarded: the file lands here only once the tkf-mixdom submodule pointer
-% is bumped to a commit containing it. Without the guard this document
-% fails to build in the interim.
-\IfFileExists{tkf-mixdom/tkf/toplevel-composition.tex}{%
-  \input{tkf-mixdom/tkf/toplevel-composition.tex}}{%
-  \typeout{NOTE: toplevel-composition.tex absent; bump the tkf-mixdom submodule.}}
-\input{tkf-mixdom/tkf/grammar-elaboration.tex}
-% recursive.tex (1230 lines) is the long recursive-grammar
-% appendix from the TKF paper. It \newcommand's roughly 20 macros
-% (\tok, \ntlinks, ... ) some of which collide with definitions
-% in our preamble. We \let-save and \let-restore them around the
-% \input so neither side overwrites the other permanently.
-\makeatletter
-\let\OrigTok\tok \let\OrigNtlinks\ntlinks \let\OrigNtimm\ntimm
-\let\OrigNtmor\ntmor \let\OrigNtnew\ntnew \let\OrigNtsur\ntsur
-\let\OrigNtexp\ntexp \let\OrigNtaln\ntaln \let\OrigNtins\ntins
-\let\OrigNtdel\ntdel \let\OrigNtparent\ntparent
-\let\OrigNtchild\ntchild \let\OrigNtfrag\ntfrag
-\let\OrigNtgen\ntgen \let\OrigNtrem\ntrem
-\let\OrigNtbegin\ntbegin \let\OrigNullability\nullability
-\let\OrigTerm\term
-\let\tok\@undefined \let\ntlinks\@undefined
-\let\ntimm\@undefined \let\ntmor\@undefined \let\ntnew\@undefined
-\let\ntsur\@undefined \let\ntexp\@undefined \let\ntaln\@undefined
-\let\ntins\@undefined \let\ntdel\@undefined
-\let\ntparent\@undefined \let\ntchild\@undefined
-\let\ntfrag\@undefined \let\ntgen\@undefined \let\ntrem\@undefined
-\let\ntbegin\@undefined \let\nullability\@undefined
-\let\term\@undefined
-\makeatother
-\input{tkf-mixdom/tkf/recursive.tex}
-\restore
+Both documents were one file until December 2026, which is why
+earlier releases of this supplement carried all of that material.
+The split leaves this document to its own subject: the Dirichlet
+process over TKF92 domains and sites, and the infinite Pair HMM that
+is its fixed point.
 
 % =============================================================
 \section{TKF-DP: Dirichlet-process Potts coupling}
