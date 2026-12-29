@@ -1,5 +1,5 @@
 """Stage C of the precompute pairing pipeline
-(analysis/precompute_pairing_pipeline.md): the cache-consumption layer the
+(docs/precompute_pairing_pipeline.md): the cache-consumption layer the
 z-move reads instead of scoring pairs live.
 
 The precompute (experiments/precompute_pairing.py) writes, per family, a

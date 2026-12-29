@@ -357,7 +357,7 @@ script — pick a small (k=4, L=2) fixture, build the joint two ways
 
 ### H. Documentation & paper
 
-- H.1 Update `psb-paper/supplement.tex` §3 (`sec:dynamic-suppl`): we
+- H.1 Update `the PSB supplement (private experiments repository)` §3 (`sec:dynamic-suppl`): we
   already have the prose; add a short subsection on practical truncation
   (L_max as cap) and on the EM updates we implemented.
 - H.2 Add `docs/dynfield_runbook.md` mirroring

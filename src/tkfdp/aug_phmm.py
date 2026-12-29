@@ -72,9 +72,8 @@ warnings.warn(
 )
 
 # Pull tkfmixdom's TKF92 Pair HMM builder + state codes (do not modify).
-TKFMIXDOM_ROOT = Path.home() / "tkf-mixdom" / "python"
-if str(TKFMIXDOM_ROOT) not in sys.path:
-    sys.path.insert(0, str(TKFMIXDOM_ROOT))
+from tkfdp._deps import ensure_tkfmixdom
+ensure_tkfmixdom()
 from tkfmixdom.jax.models.left_regular import make_tkf92_pair_hmm  # noqa: E402
 from tkfmixdom.jax.dp.hmm import (                                  # noqa: E402
     pair_hmm_emissions, _pad_to_bin, _pad_seq, _emit_mask,

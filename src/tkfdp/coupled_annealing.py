@@ -43,9 +43,8 @@ import jax.numpy as jnp
 import numpy as np
 
 # Pull the score / refinement helpers from tkfmixdom (do not modify them).
-TKFMIXDOM_ROOT = Path.home() / "tkf-mixdom" / "python"
-if str(TKFMIXDOM_ROOT) not in sys.path:
-    sys.path.insert(0, str(TKFMIXDOM_ROOT))
+from tkfdp._deps import ensure_tkfmixdom
+ensure_tkfmixdom()
 from tkfmixdom.jax.tree.fsa_anneal import (                                       # noqa: E402
     _score_alignment, _refine_one_sequence,
 )
@@ -251,7 +250,7 @@ def coupled_sequence_annealing(
         max_pairs_per_anchor: hard cap on the number of partner candidates
             per anchor, retained by largest |log M| (default 32).
         scoring_mode: "log_M" (default; Design A in
-            analysis/coupled_fsa_design_alternatives.md): the multiplicative
+            the coupled-FSA design notes): the multiplicative
             sqrt(M) boost on the average TGF weight. "posterior"
             (Design B): the additive lambda_pair * p_coup bonus, with
             p_coup the Bayesian posterior on the column-pair being

@@ -16,6 +16,11 @@ from __future__ import annotations
 
 import itertools
 import numpy as np
+
+# NumPy 2.0 removed `np.trapz`, renaming it `np.trapezoid`. This file is
+# the only place in the repository that integrates on a grid, and all ten
+# calls went through it, so every test here failed outright on NumPy 2.
+_trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
 from scipy.linalg import expm
 
 from tkfdp.coupling.dynfield.hr import (
@@ -65,7 +70,7 @@ def _direct_field_bridge_hr(rho: np.ndarray, rho_chain: float,
     E_T = np.zeros(L, dtype=np.float64)
     for i in range(L):
         integrand = P_by_s[:, theta_X, i] * P_by_tms[:, i, theta_Y]
-        E_T[i] = np.trapz(integrand, ss) / max(P_XY, 1e-300)
+        E_T[i] = _trapz(integrand, ss) / max(P_XY, 1e-300)
 
     EN_times_P = 0.0
     for i in range(L):
@@ -73,7 +78,7 @@ def _direct_field_bridge_hr(rho: np.ndarray, rho_chain: float,
             if i == j:
                 continue
             integrand = P_by_s[:, theta_X, i] * Q[i, j] * P_by_tms[:, j, theta_Y]
-            EN_times_P += float(np.trapz(integrand, ss))
+            EN_times_P += float(_trapz(integrand, ss))
     E_N_theta = EN_times_P / max(P_XY, 1e-300)
 
     return P_XY, E_T, float(E_N_theta)
@@ -264,7 +269,7 @@ def _direct_gtr_bridge_hr(pi_k, S, X, Y, t, n_grid=2001):
     P_tms = np.stack([expm(Q * (t - s)) for s in ss], axis=0)
     W_i = np.zeros(A, dtype=np.float64)
     for i in range(A):
-        W_i[i] = np.trapz(P_s[:, X, i] * P_tms[:, i, Y], ss)
+        W_i[i] = _trapz(P_s[:, X, i] * P_tms[:, i, Y], ss)
     W_i /= max(P_XY, 1e-300)
 
     U_ij = np.zeros((A, A), dtype=np.float64)
@@ -272,7 +277,7 @@ def _direct_gtr_bridge_hr(pi_k, S, X, Y, t, n_grid=2001):
         for j in range(A):
             if i == j:
                 continue
-            U_ij[i, j] = np.trapz(
+            U_ij[i, j] = _trapz(
                 P_s[:, X, i] * Q[i, j] * P_tms[:, j, Y], ss)
     U_ij /= max(P_XY, 1e-300)
     return P_XY, W_i, U_ij
@@ -315,7 +320,7 @@ def test_gtr_free_end_hr_matches_direct():
     P_s = np.stack([expm(Q * s) for s in ss], axis=0)
     W_d = np.zeros(A, dtype=np.float64)
     for i in range(A):
-        W_d[i] = np.trapz(P_s[:, X, i], ss)
+        W_d[i] = _trapz(P_s[:, X, i], ss)
     assert np.allclose(W_c, W_d, atol=1e-6)
 
 
@@ -345,7 +350,7 @@ def test_gtr_transition_avg_case1_matches_direct():
                     P_target = np.stack(
                         [gtr_transition_prob(*eig, float(t - tau))[X]
                          for tau in tau_grid], axis=0)
-                    P_d = np.trapz(P_target * p_tau[:, None], tau_grid, axis=0)
+                    P_d = _trapz(P_target * p_tau[:, None], tau_grid, axis=0)
                     assert np.allclose(P_c, P_d, atol=1e-5), (
                         f"A={A} X={X} t={t} delta={delta}: "
                         f"max diff {np.max(np.abs(P_c - P_d))}")
@@ -440,7 +445,7 @@ def test_gtr_free_end_avg_case1_matches_direct():
     W_by_tau = np.stack([
         gtr_free_end_hr(pi, S, X, float(tau))[0]
         for tau in tau_grid], axis=0)
-    W_d = np.trapz(W_by_tau * p_tau[:, None], tau_grid, axis=0)
+    W_d = _trapz(W_by_tau * p_tau[:, None], tau_grid, axis=0)
     assert np.allclose(W_c, W_d, atol=1e-5), (
         f"case-1 averaged W mismatch: closed={W_c} direct={W_d}")
 
@@ -581,7 +586,7 @@ def compound_ctmc_bridge_hr(rho, rho_chain, pi_archetype, arch_assignment,
             for _, s_idx, w in src_indices_and_weights:
                 for _, d_idx in dst_indices:
                     integrand = P_by_s[:, s_idx, z_idx] * P_by_tms[:, z_idx, d_idx]
-                    E_T_z_times_Pobs += w * np.trapz(integrand, ss)
+                    E_T_z_times_Pobs += w * _trapz(integrand, ss)
             E_T_z = E_T_z_times_Pobs / max(P_obs, 1e-300)
             # Contribute to W[k(c_n, theta), x_n] for each site n.
             for n in range(N):
@@ -620,7 +625,7 @@ def compound_ctmc_bridge_hr(rho, rho_chain, pi_archetype, arch_assignment,
                     for _, s_idx, w in src_indices_and_weights:
                         for _, d_idx in dst_indices:
                             integrand = P_by_s[:, s_idx, src_z] * P_by_tms[:, dst_z, d_idx]
-                            e_n += w * np.trapz(integrand, ss)
+                            e_n += w * _trapz(integrand, ss)
                     e_n = q * e_n / max(P_obs, 1e-300)
                     U[k_n, xs[n], y] += e_n
             # Field transitions from (theta, xs) to (theta_new, xs_new).
@@ -643,7 +648,7 @@ def compound_ctmc_bridge_hr(rho, rho_chain, pi_archetype, arch_assignment,
                     for _, s_idx, w in src_indices_and_weights:
                         for _, d_idx in dst_indices:
                             integrand = P_by_s[:, s_idx, src_z] * P_by_tms[:, dst_z, d_idx]
-                            e_n += w * np.trapz(integrand, ss)
+                            e_n += w * _trapz(integrand, ss)
                     e_n = q * e_n / max(P_obs, 1e-300)
                     N_theta += e_n
                     # V: post-jump residue state contribution

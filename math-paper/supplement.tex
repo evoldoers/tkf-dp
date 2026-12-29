@@ -40,10 +40,9 @@
 
 % Graphics paths: same as main.tex so figures in the submodule
 % resolve.
-\graphicspath{%
-  {./figures/}%
-  {./math-paper/figures/}%
-}
+% No \graphicspath: this document has no \includegraphics. It used to
+% name ./figures/ and ./math-paper/figures/, neither of which it reads and
+% the second of which lives in the private experiments repository.
 
 % ---- Math, fonts, theorems (must precede preamble-shared) -----
 \usepackage{amsmath,amssymb,amsthm,bm}

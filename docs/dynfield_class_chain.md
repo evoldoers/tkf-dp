@@ -5,7 +5,7 @@
 This document plans the next hierarchy level above the field-selector
 chain: a per-site dynamic **class** chain (`cls(t)` becomes a trajectory
 on the tree instead of a static `cls[s]`). The supplement
-(`psb-paper/supplement.tex` §`sec:dynamic-suppl`, "Dynamic site classes:
+(`the PSB supplement (private experiments repository)` §`sec:dynamic-suppl`, "Dynamic site classes:
 a nested hierarchy") sketches the construction; this doc translates it
 to an impl plan.
 

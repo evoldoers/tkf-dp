@@ -27,7 +27,7 @@ field-side ELBO"); H[q_n] is the tree-chain (junction-tree) entropy.
 It DROPS the field<->residue coupling (the seam between q_Theta and the q_n);
 that is the remaining approximation. It is a genuine lower bound always, and
 exact under field-independent emissions (Prop. exactness); see the eval writeup
-analysis/product_of_trees_elbo_eval.md for measured tightness on real trees.
+docs/product_of_trees_elbo_eval.md for measured tightness on real trees.
 """
 from __future__ import annotations
 

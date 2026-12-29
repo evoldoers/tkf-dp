@@ -11,22 +11,19 @@
 #   ./build.sh [mode] --open         # also open the resulting PDF
 #                                    # (macOS `open`, fallback xdg-open)
 #
-# Requires: pdflatex, bibtex; the tkf-mixdom git submodule must be
-# initialised (`git submodule update --init --recursive` from ~/tkf-dp/).
-# --combined additionally requires pdfunite (poppler-utils) or
-# ghostscript.
+# Requires: pdflatex and bibtex. --combined additionally requires
+# pdfunite (poppler-utils) or ghostscript.
 
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
-# The supplement stopped inputting the submodule's LaTeX in the
-# 2026-12-28 white-paper split, and there is no main.tex here, so no
-# document in this directory needs the submodule at all. The guard that
-# used to require it is gone: it checked tkf-mixdom/tkf/preamble-shared.tex,
-# which the split renamed to tex/, and it would now refuse to build a
-# document that does not need the file. The submodule is still pinned,
-# for the code.
+# No document in this directory reads anything from the tkf-mixdom
+# repository: the supplement stopped inputting its LaTeX in the 2026-12-28
+# white-paper split, and there is no main.tex here. The submodule that
+# used to pin it is gone too, since the only remaining need was the code,
+# which is now an ordinary package dependency resolved by
+# src/tkfdp/_deps.py.
 
 build_one() {
     # Run pdflatex+bibtex+pdflatex+pdflatex on a single document.

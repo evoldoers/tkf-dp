@@ -1,6 +1,6 @@
 """Smoke tests for src/tkfdp/mcmc_infinite_phmm.py.
 
-Verification protocols (from analysis/mcmc_infinite_phmm.md section E):
+Verification protocols (from docs/mcmc_infinite_phmm.md section E):
 
   E.1 - cross-validate against aug_phmm at large alpha_z (1-edge canonical CRP).
         With alpha_z very large (e.g. 1e10), expected edges ~ 1e-10, so
@@ -350,7 +350,7 @@ def _enumerate_alignments_canonical_crp(setup: MCMCSetup):
     """Enumerate all alignments and all size-{1,2} partitions of their Match
     cells under the CANONICAL Ewens partition prior of `main.tex`
     eq:crp-prior. This is the brute-force reference for the corrected
-    three-factor target of `analysis/mcmc_block_kernel.md`.
+    three-factor target of the block-kernel design notes.
 
     Target weight per (A, pi_M):
       weight(A, pi_M) = pi_TKF92(A)
@@ -798,7 +798,7 @@ def test_sweep_performance():
 # ============================================================================
 #
 # This is the load-bearing claim for the anchor-last block kernel of
-# `analysis/mcmc_block_kernel.md` §3.2 step 5: the MH ratio simplifies to
+# the block-kernel design notes §3.2 step 5: the MH ratio simplifies to
 #
 #   alpha_MH = sub_lik_ratio
 #              * pi_CRP(constraint | A_new) / pi_CRP(constraint | A_old)

@@ -48,9 +48,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 # Tkfmixdom Pair HMM primitives (only for the per-cherry tau optimisation).
-TKFMIXDOM_ROOT = Path.home() / "tkf-mixdom" / "python"
-if str(TKFMIXDOM_ROOT) not in sys.path:
-    sys.path.insert(0, str(TKFMIXDOM_ROOT))
+from tkfdp._deps import ensure_tkfmixdom
+ensure_tkfmixdom()
 
 from .mcmc_infinite_phmm import (  # noqa: E402
     MCMCSetup,

@@ -388,7 +388,7 @@ the cap-2 cherry training level.
   combines with intermediate projection.
 
 - **Supplement edit**: `prop:hier-fels` in
-  `psb-paper/supplement.tex:422` should be restricted to depth-1
+  `the PSB supplement (private experiments repository):422` should be restricted to depth-1
   (cherries) or qualified with "approximate / variational on deeper
   trees". This is the LaTeX correction yesterday's audit didn't catch
   because cap-2-only usage hid the issue; flag it when this doc lands.

@@ -14,7 +14,7 @@ M-step:
   (c) pi_archetype <- collapsed per-archetype Holmes-Rubin Dirichlet update,
       responsibilities = per-column frozen-field archetype posterior; guarded.
 
-Derivation: analysis/supervised_enum400_training.md. Model spec:
+Derivation: docs/supervised_enum400_training.md. Model spec:
 math-paper/appendix-tkfdp.tex ("Rate heterogeneity (+Gamma+I)").
 
 Uses the mm forward by default (field_rate_discovery._score_specs_rates);

@@ -1,7 +1,7 @@
 """Exact factored cap-2 cluster Holmes-Rubin, scalable to real family trees.
 
 This is the importable, tree-scalable sibling of the validated numerical check
-`analysis/scripts/check_cluster_hr.py` (see `analysis/cluster_ctmc_simplification.md`).
+`analysis/scripts/check_cluster_hr.py` (see `docs/cluster_ctmc_simplification.md`).
 The check validates -- to eigendecomposition round-off, in every regime -- that
 the endpoint-conditioned Holmes-Rubin sufficient statistics of the dense
 L*A*A (=800) cap-2 cluster CTMC FACTOR into a per-archetype substitution count

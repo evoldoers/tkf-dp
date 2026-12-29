@@ -9,7 +9,7 @@ implementation plan) and `docs/dynfield_math.md` (the math derivation).
 ## What the dynfield variant is
 
 A second `CouplingModel` variant alongside the cap-2 Sinkhorn-corrected
-Potts coupling. The paper definition is in `psb-paper/psb2027.tex`
+Potts coupling. The paper definition is in `the PSB manuscript (private experiments repository)`
 (Definition 2) and the supplement section `sec:dynamic-suppl`.
 
 **Mathematical contract.** Coupling is mediated by a per-cluster shared

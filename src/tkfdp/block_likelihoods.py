@@ -409,7 +409,7 @@ def build_doublet_emission(state, t: float, *, eta: float = 1.0,
             # (reversible=True; the default) we Sinkhorn-correct the joint
             # so its row/col marginals are exactly (pi_a, pi_b), matching
             # the lone-CTMC stationary and restoring detailed balance at
-            # the indel seam; see psb-paper/supplement.tex sec:rev-suppl.
+            # the indel seam; see math-paper/appendix-tkfdp.tex sec:rev-suppl.
             if reversible:
                 pij_flat = joint_stationary_pair_a1(H, pi_a_jnp, pi_b_jnp)
             else:

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tkfdp"
+version = "0.1.0"
+description = "Cherry-trained, indel-aware Potts coevolution model"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+    { name = "Ian Holmes" },
+    { name = "Annabel Large" },
+]
+# JAX is a base dependency here, unlike in tkfmixdom where it sits behind an
+# extra: 88 of this package's modules import it, so there is no useful install
+# without it. optax and diffrax are imported at module scope by the
+# dynamic-field training code, so they are base too rather than extras.
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.10",
+    "jax>=0.4.20",
+    "optax>=0.1.7",
+    "diffrax>=0.4",
+    "tkfmixdom @ git+https://github.com/evoldoers/tkf-mixdom#subdirectory=python",
+]
+
+[project.urls]
+Homepage = "https://tkfdp.net/"
+Source = "https://github.com/evoldoers/tkf-dp"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["tkfdp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -169,7 +169,7 @@ def build_joint_Q_pair(H: jnp.ndarray,
 
 
 # ---------------------------------------------------------------------------
-# A1 (Sinkhorn) reversibility correction. See psb-paper/supplement.tex
+# A1 (Sinkhorn) reversibility correction. See math-paper/appendix-tkfdp.tex
 # `sec:rev-suppl` for the math; in short, the naive joint
 #     pi_joint_naive(a,b) ∝ pi_a(a) pi_b(b) exp(-H(a,b))
 # has marginals different from (pi_a, pi_b) whenever H != 0, which makes the
@@ -268,7 +268,7 @@ def build_joint_Q_pair_a1(H: jnp.ndarray,
     Site-2 flip rate: eta_2 S[b,b'] * pi_b(b') * exp(-h_b(b')) * exp(-0.5 dH_2)
 
     This satisfies the detailed-balance condition with pi_joint_a1 (see
-    psb-paper/supplement.tex sec:rev-suppl).
+    math-paper/appendix-tkfdp.tex sec:rev-suppl).
     """
     eta_1, eta_2 = eta_pair
     H_sym = 0.5 * (H + H.T)

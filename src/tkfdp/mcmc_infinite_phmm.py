@@ -101,9 +101,8 @@ import jax.numpy as jnp
 import numpy as np
 
 # Tkfmixdom Pair HMM primitives.
-TKFMIXDOM_ROOT = Path.home() / "tkf-mixdom" / "python"
-if str(TKFMIXDOM_ROOT) not in sys.path:
-    sys.path.insert(0, str(TKFMIXDOM_ROOT))
+from tkfdp._deps import ensure_tkfmixdom
+ensure_tkfmixdom()
 from tkfmixdom.jax.models.left_regular import (                      # noqa: E402
     make_tkf92_pair_hmm, make_mixfrag_pair_hmm)
 from tkfmixdom.jax.dp.hmm import (                                  # noqa: E402
@@ -2015,7 +2014,7 @@ def _swap_proposal(
     default) each rung's target carries the canonical CRP normaliser
     Z_L(a) = Gamma(a + L) / Gamma(a) with L = N_alive(path); swapping
     paths between rungs introduces a four-term L-dependent correction
-    (see psb-paper/supplement.tex; this is the cross-rung analogue of
+    (see the PSB supplement, in the private experiments repository; this is the cross-rung analogue of
     the within-rung CRP MH correction in _segment_resample_move).
 
     Returns (rung_a, rung_b, accepted). If K < 2, returns (-1, -1, False).
