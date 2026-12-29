@@ -16,8 +16,10 @@ implementation, with the specification it is written against.
 | `math-paper/supplement.tex` | the specification, built with `cd math-paper && bash build.sh` |
 | `data/external/` | a few small third-party reference rate matrices |
 
-The experiments, the result files and the manuscripts are not here. They live
-in a separate private repository, and the dependency runs one way: experiment
+The experiments, the figure and table scripts, the fitted parameters and the
+result files are in a repository of their own,
+[evoldoers/tkf-dp-paper](https://github.com/evoldoers/tkf-dp-paper). The
+manuscripts are in a private one. The dependency runs one way: experiment
 scripts import `tkfdp`, and nothing in the library imports anything from them.
 
 ## Installing
@@ -51,6 +53,10 @@ fixtures in `tests/data/`.
 - [evoldoers/tkf-mixdom](https://github.com/evoldoers/tkf-mixdom) — the TKF91,
   TKF92, MixFrag and MixDom library this one builds on, and the TKF-MixDom
   White Paper
+- [evoldoers/tkf-dp-paper](https://github.com/evoldoers/tkf-dp-paper) — the
+  experiments, analysis and results for MBE papers 2 and 3
+- [evoldoers/tkf-mixdom-paper](https://github.com/evoldoers/tkf-mixdom-paper) —
+  the same for the TKF-MixDom papers
 - [evoldoers/bio-datasets](https://github.com/evoldoers/bio-datasets) — fetch
   scripts for Pfam, BAliBASE and OXBench; no corpora are bundled
 - [tkfdp.net](https://tkfdp.net/) — the papers and the typeset specification
