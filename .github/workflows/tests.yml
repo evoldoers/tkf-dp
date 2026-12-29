@@ -1,0 +1,95 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: tests (python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      # Needed before any `uv pip install --system`: the runner's own Python
+      # is externally managed (PEP 668), so installing into it exits 2 with
+      # "Virtual environments were not considered due to the --system flag".
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        # tkfmixdom comes from the git dependency in pyproject.toml, so this
+        # also checks that the published library installs from a clean clone.
+        run: uv pip install --system -e . pytest
+      - name: The package imports, and resolves tkfmixdom
+        run: |
+          python -c "
+          import tkfdp.mcmc_infinite_phmm, tkfdp.aug_phmm, tkfdp.generator
+          import tkfdp.f2_scfg, tkfdp.coupled_annealing, tkfmixdom
+          print('tkfmixdom at', tkfmixdom.__file__)
+          "
+      - name: Tests
+        run: python -m pytest tests/ -q
+
+  spec:
+    name: the specification builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: TeX Live
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            texlive-latex-recommended texlive-latex-extra texlive-science \
+            texlive-fonts-recommended
+      - name: Build supplement.pdf
+        working-directory: math-paper
+        run: bash build.sh
+      - name: It has to have produced a PDF
+        working-directory: math-paper
+        run: test -s supplement.pdf
+
+  hygiene:
+    name: nothing private leaked
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # This repository was carved out of a private tree, so the checks that
+      # matter are the ones that catch a path or a credential coming back with
+      # a later change.
+      - name: No private paths or credentials in tracked files
+        run: |
+          hits=$(git ls-files -z | xargs -0 grep -l -E \
+            '618647024028|AKIA[0-9A-Z]{16}|s3://|/home/yam|/Users/yam|BEGIN [A-Z ]*PRIVATE KEY' \
+            2>/dev/null || true)
+          if [ -n "$hits" ]; then
+            echo "These tracked files name a private path or a credential:" >&2
+            echo "$hits" >&2
+            exit 1
+          fi
+      - name: No references to the private experiments repository
+        run: |
+          hits=$(git ls-files -z | xargs -0 grep -l -E \
+            'psb-paper|molbiolevol-paper|neurips-stody|REPRODUCTION_MANIFEST' \
+            2>/dev/null || true)
+          if [ -n "$hits" ]; then
+            echo "These tracked files point into the private repository:" >&2
+            echo "$hits" >&2
+            exit 1
+          fi
+      - name: Nothing is both tracked and ignored
+        run: |
+          hits=$(git ls-files -z | xargs -0 git check-ignore 2>/dev/null || true)
+          if [ -n "$hits" ]; then
+            echo "These files are tracked but match .gitignore:" >&2
+            echo "$hits" >&2
+            exit 1
+          fi
