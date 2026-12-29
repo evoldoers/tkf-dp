@@ -67,7 +67,7 @@ jobs:
       # a later change.
       - name: No private paths or credentials in tracked files
         run: |
-          hits=$(git ls-files -z | xargs -0 grep -l -E \
+          hits=$(git ls-files -z -- . ':(exclude).github/workflows/tests.yml' | xargs -0 grep -l -E \
             '618647024028|AKIA[0-9A-Z]{16}|s3://|/home/yam|/Users/yam|BEGIN [A-Z ]*PRIVATE KEY' \
             2>/dev/null || true)
           if [ -n "$hits" ]; then
@@ -77,7 +77,7 @@ jobs:
           fi
       - name: No references to the private experiments repository
         run: |
-          hits=$(git ls-files -z | xargs -0 grep -l -E \
+          hits=$(git ls-files -z -- . ':(exclude).github/workflows/tests.yml' | xargs -0 grep -l -E \
             'psb-paper|molbiolevol-paper|neurips-stody|REPRODUCTION_MANIFEST' \
             2>/dev/null || true)
           if [ -n "$hits" ]; then
