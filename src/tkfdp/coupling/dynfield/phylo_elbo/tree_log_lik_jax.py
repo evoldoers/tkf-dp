@@ -240,21 +240,54 @@ def gtr_eigendecomp_batch_jax(pi_arch: jnp.ndarray,
       pi_arch:   (K_c, L, A)
       S:         (A, A) symmetric zero-diagonal exchangeability
     Returns:
-      xi:   (K_c, L, A)   eigenvalues (real; sorted descending)
+      xi:   (K_c, L, A)   eigenvalues (real, ascending, as eigh returns them)
       U:    (K_c, L, A, A) right eigenvectors (columns)
       Uinv: (K_c, L, A, A) inverse
+
+    Only the triple (xi, U, Uinv) taken together is meaningful: the consumer
+    forms U diag(exp(xi t)) Uinv, which does not depend on their common
+    ordering.
     """
     K_c, L, A = pi_arch.shape
+    # S is required symmetric. Symmetrising it HERE rather than symmetrising
+    # Q_sym below is what keeps Q and its similarity describing the same
+    # chain: averaging Q_sym instead fixes its off-diagonal while leaving the
+    # diagonal built from the original rows of S, and the result is a
+    # generator for no S at all, with rows summing to between -0.05 and 0.11
+    # on a measured example. For a symmetric S this line is a no-op to within
+    # 1.5 machine epsilons; for a non-symmetric one the answer is the
+    # symmetrised model, which is at least a chain.
+    S = 0.5 * (S + jnp.swapaxes(S, -1, -2))
     # Build Q per (c, l).
     Q_off = S[None, None, :, :] * pi_arch[:, :, None, :]  # (K_c, L, A, A)
     Q = Q_off - jnp.eye(A)[None, None, :, :] * Q_off.sum(axis=-1)[..., None]
-    # Symmetrise via similarity to a symmetric matrix for numerical stability,
-    # then diagonalise: Q_sym = D^{1/2} Q D^{-1/2} where D = diag(pi_arch).
-    # But eig on non-symmetric matrix works fine for these small dims.
-    xi, U = jnp.linalg.eig(Q)  # complex; take real part (Q is diagonalisable)
-    xi = jnp.real(xi)
-    U = jnp.real(U)
-    Uinv = jnp.linalg.inv(U)
+    # Diagonalise the symmetric similarity rather than Q itself. A GTR
+    # generator is reversible: with Q_ij = S_ij pi_j and S symmetric, the
+    # similarity Q_sym = D^{1/2} Q D^{-1/2} for D = diag(pi) is symmetric,
+    # since sqrt(pi_i / pi_j) S_ij pi_j = S_ij sqrt(pi_i pi_j). Then
+    # eigh gives real eigenvalues and an ORTHONORMAL basis, so the inverse is
+    # the transpose and no matrix inverse is taken at all:
+    #     U = D^{-1/2} V,  Uinv = V^T D^{1/2},
+    # whence U Uinv = I and U diag(xi) Uinv = D^{-1/2} Q_sym D^{1/2} = Q.
+    #
+    # This replaced jnp.linalg.eig + jnp.real + jnp.linalg.inv, which returned
+    # NaN under jax 0.12.2. An exchangeability of all-ones-off-diagonal makes
+    # the spectrum three-fold degenerate on a four-letter alphabet, the basis
+    # of a degenerate eigenspace is not unique, and that jax returned a
+    # COMPLEX basis for it (max |Im| 0.46) where numpy and jax 0.10 returned a
+    # real one. Discarding the imaginary part then collapsed four columns to
+    # rank three, and jnp.linalg.inv yields NaN on a singular matrix instead of
+    # raising as numpy does. eigh cannot reach that state: it is defined on a
+    # symmetric matrix and its basis is orthonormal however degenerate the
+    # spectrum.
+    sq = jnp.sqrt(pi_arch)                                  # (K_c, L, A)
+    Q_sym = Q * (sq[..., :, None] / sq[..., None, :])
+    # Symmetric in exact arithmetic; average away the rounding asymmetry so
+    # eigh sees a matrix that is symmetric to the last bit.
+    Q_sym = 0.5 * (Q_sym + jnp.swapaxes(Q_sym, -1, -2))
+    xi, V = jnp.linalg.eigh(Q_sym)
+    U = V / sq[..., :, None]                                # D^{-1/2} V
+    Uinv = jnp.swapaxes(V, -1, -2) * sq[..., None, :]       # V^T D^{1/2}
     return xi, U, Uinv
 
 

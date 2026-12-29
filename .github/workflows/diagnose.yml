@@ -1,0 +1,30 @@
+name: diagnose
+on:
+  push:
+    branches: [diagnose/**]
+  workflow_dispatch:
+
+jobs:
+  nan:
+    name: dump the gibbs NaN state
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@v4
+      - name: Install
+        run: uv pip install --system -e . pytest
+      - name: Versions
+        run: |
+          python -c "import jax, jaxlib, numpy, scipy; print(f'jax={jax.__version__} jaxlib={jaxlib.__version__} numpy={numpy.__version__} scipy={scipy.__version__}')"
+      - name: Diagnose
+        run: python tools/diagnose_gibbs_nan.py
+      - name: The failing test, verbosely
+        if: always()
+        run: python -m pytest tests/phylo_elbo/test_gibbs_cn_kvmap.py -x -q --tb=long
