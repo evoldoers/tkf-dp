@@ -1,0 +1,674 @@
+% =============================================================
+% Appendix: TKF with random interaction classes
+% An alternative to the TKF-DP in which every pair of residues
+% carries its own coupling label, drawn at birth from the residues.
+% =============================================================
+
+The TKF-DP of \cref{app:tkfdp} couples sites through a partition, so
+coupling is transitive: if $s$ is coupled to $s'$ and $s'$ to $s''$, then
+$s$ is coupled to $s''$. A Potts model of a protein family makes no such
+demand. This appendix develops an alternative in which every \emph{pair}
+of residues carries its own label, an \emph{interaction class} drawn from
+a finite set at the moment the later of the two is born, and the class
+names the Potts coupling between them. Most pairs draw a neutral class.
+
+The construction has one non-obvious requirement. If a newborn residue's
+classes are drawn independently of the residues already present, the
+process cannot be reversible unless every coupling is trivial
+(\cref{thm:ric-nogo}). If instead the residue is inserted first and its
+classes are drawn given the residues at both ends, the process is
+exactly reversible at every length, for any coupling graph, with no
+compensatory potentials, and the alignment marginal is still that of
+TKF92 (\cref{thm:ric-reversible}). The price is a single linear
+constraint on the couplings (\cref{eq:ric-unity}), which the neutral
+class absorbs.
+
+\subsection{The model}
+\label{sec:ric-model}
+
+Each site $s$ carries a \emph{mark} $\alpha_s=(c_s,x_s)$: a site class
+$c_s$ from a countable set, fixed for life and drawn from $\nu$, and a
+residue $x_s\in\mathcal A$ whose background given the class is
+$\eqm^{(c)}$. Write $m(\alpha)=\nu(c)\,\eqm^{(c)}(x)$. Let
+$\mathcal K=\{0,1,\dots,K\}$ be the interaction classes, with $0$ the
+neutral class. Each unordered pair $\{s,s'\}$ of living sites carries one
+label $g_{ss'}\in\mathcal K$, fixed for as long as both sites live.
+
+\begin{definition}[Edge kernel]
+\label{defn:ric-kernel}
+An \emph{edge kernel} is a function $\rho(k\mid\alpha,\beta)>0$ with
+$\sum_k\rho(k\mid\alpha,\beta)=1$ and
+$\rho(k\mid\alpha,\beta)=\rho(k\mid\beta,\alpha)$. Its \emph{base weights}
+and \emph{couplings} are
+\begin{equation}
+\label{eq:ric-H}
+\rho_k^{cc'}=\sum_{a,b}\eqm^{(c)}(a)\,\eqm^{(c')}(b)\,
+  \rho\bigl(k\mid(c,a),(c',b)\bigr),
+\qquad
+e^{-H_k^{cc'}(a,b)}=\frac{\rho\bigl(k\mid(c,a),(c',b)\bigr)}{\rho_k^{cc'}} .
+\end{equation}
+\end{definition}
+
+Class superscripts are dropped where no confusion arises. Normalization
+of $\rho$ is the constraint
+\begin{equation}
+\label{eq:ric-unity}
+\boxed{\;\sum_{k\in\mathcal K}\rho_k\,e^{-H_k(a,b)}=1
+\qquad\text{for all }a,b\;}
+\end{equation}
+for every pair of site classes. Conversely, any positive weights $\rho_k$
+and finite couplings $H_k$ satisfying \cref{eq:ric-unity} define an edge
+kernel $\rho(k\mid a,b)=\rho_ke^{-H_k(a,b)}$, with the additive constant
+in each $H_k$ traded against $\rho_k$. If a class is not symmetric in its
+two ends, as for a cation--anion pair, let $\mathcal K$ carry an
+involution $k\mapsto\bar k$ and replace the symmetry condition by
+$\rho(k\mid\alpha,\beta)=\rho(\bar k\mid\beta,\alpha)$. Nothing below
+changes.
+
+\begin{definition}[TKF with random interaction classes]
+\label{defn:ric}
+Run TKF92 indels with parameters $(\lambda,\mu,r)$, unmodified.
+\begin{enumerate}
+\item \emph{Birth, residue first.} A newborn site draws its mark
+  $\alpha\sim m$, ignoring every other site. It then draws one label to
+  each living site $s$, independently, from
+  $\rho(\cdot\mid\alpha_s,\alpha)$. The sites of a newborn fragment are
+  treated as born one after another.
+\item \emph{Death.} A deleted site is removed with all its labels.
+\item \emph{Substitution.} With classes and labels fixed, site $s$
+  changes $x_s=a\to b$ at rate
+  \begin{equation}
+  \label{eq:ric-rate}
+  \eta_s\,S_{ab}\,\eqm^{(c_s)}(b)\,
+  \exp\Bigl(-\tfrac12\sum_{s'\ne s}
+    \bigl[H_{g_{ss'}}(b,x_{s'})-H_{g_{ss'}}(a,x_{s'})\bigr]\Bigr),
+  \end{equation}
+  with $S$ symmetric.
+\end{enumerate}
+\end{definition}
+
+For $n$ living sites define
+\begin{equation}
+\label{eq:ric-law}
+P_n(\bm c,\bm x,g)=\prod_{s}m(\alpha_s)\prod_{s<s'}
+  \rho(g_{ss'}\mid\alpha_s,\alpha_{s'}) .
+\end{equation}
+
+\begin{proposition}[It is a Potts model]
+\label{prop:ric-potts}
+Under $P_n$:
+\begin{enumerate}[label=(\roman*)]
+\item given classes and labels, the residues follow the pairwise Potts law
+  \[
+  P_n(\bm x\mid\bm c,g)\propto\prod_s\eqm^{(c_s)}(x_s)
+  \exp\Bigl(-\sum_{s<s'}H_{g_{ss'}}(x_s,x_{s'})\Bigr);
+  \]
+\item the label graph has law
+  $P_n(g\mid\bm c)=Z_{\bm c}(g)\prod_{s<s'}\rho_{g_{ss'}}$, where
+  $Z_{\bm c}(g)$ is the expectation of
+  $\exp(-\sum_{s<s'} H_{g_{ss'}}(x_s,x_{s'}))$ over independent
+  $x_s\sim\eqm^{(c_s)}$, that is, the partition function of the model in
+  (i);
+\item with the labels summed out, the residues are independent,
+  $x_s\sim\eqm^{(c_s)}$;
+\item given the marks, the labels are independent across pairs.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Substitute $\rho(k\mid a,b)=\rho_ke^{-H_k(a,b)}$ into \cref{eq:ric-law}.
+Conditioning on $(\bm c,g)$ gives (i) and summing over $\bm x$ gives (ii).
+Summing over $g$ first gives (iii), because each edge factor sums to one.
+Part (iv) is the product form of \cref{eq:ric-law}.
+\end{proof}
+
+The coupling graph is unrestricted. It may contain paths, cycles and hubs,
+and no transitive closure is imposed.
+
+\begin{proposition}[Exchangeable and projective]
+\label{prop:ric-projective}
+$P_n$ is invariant under relabeling the sites, and summing $P_n$ over the
+mark of any one site and all $n-1$ of its labels gives $P_{n-1}$.
+\end{proposition}
+\begin{proof}
+Invariance is immediate from the symmetry of $\rho$. Site $s$ enters
+\cref{eq:ric-law} only through the factor
+$m(\alpha_s)\prod_{s'\ne s}\rho(g_{ss'}\mid\alpha_s,\alpha_{s'})$.
+Sum over the labels, each factor giving one, and then over $\alpha_s$.
+\end{proof}
+
+\begin{theorem}[Reversibility at every length]
+\label{thm:ric-reversible}
+Let the indel process on fragmentations $F$, with $n(F)$ sites, be
+reversible with respect to $\Lambda$, as TKF91 and TKF92 are for
+$\lambda<\mu$. Then the process of \cref{defn:ric} is reversible with
+respect to $\Lambda(F)\,P_{n(F)}(\bm c,\bm x,g)$. Its alignment marginal
+is exactly that of the indel process, and its phylogenetic likelihood
+does not depend on where the tree is rooted.
+\end{theorem}
+\begin{proof}
+\emph{Indels.} Let $F\to F'$ insert a block of $\ell$ sites, at rate
+$\iota$, and let $\delta$ be the rate of the reverse deletion.
+Reversibility of the indel process is
+$\Lambda(F)\,\iota=\Lambda(F')\,\delta$. Write $y$ for the marks and
+labels before the insertion and $y'$ for those after. Drawing the
+newborns' marks from $m$ and then all labels that involve a newborn from
+$\rho$ multiplies exactly the factors by which
+$P_{n+\ell}(y')$ exceeds $P_n(y)$, whatever the position of the block, by
+exchangeability. So the kernel is $P_{n+\ell}(y')/P_n(y)$, and
+\[
+\Lambda(F)P_n(y)\cdot\iota\,\frac{P_{n+\ell}(y')}{P_n(y)}
+=\Lambda(F')\,\delta\,P_{n+\ell}(y').
+\]
+The right-hand side is the reverse flux, since deletion drops the block
+deterministically at a rate that does not depend on $y'$.
+
+\emph{Substitutions.} At fixed $(F,\bm c,g)$ the target is proportional to
+the Potts law of \cref{prop:ric-potts}(i). Let $\bm x'$ differ from
+$\bm x$ by $a\to b$ at site $s$, and let $E$ be the Potts energy. The flux
+is proportional to
+$\eqm^{(c_s)}(a)e^{-E(\bm x)}\,S_{ab}\,\eqm^{(c_s)}(b)\,
+e^{-\frac12(E(\bm x')-E(\bm x))}
+=S_{ab}\,\eqm^{(c_s)}(a)\,\eqm^{(c_s)}(b)\,
+e^{-\frac12(E(\bm x)+E(\bm x'))}$,
+which is symmetric.
+
+\emph{Consequences.} Indel rates never consult marks or labels, so the
+alignment marginal is that of the indel process. Reversibility gives
+root-independence by the pulley principle.
+\end{proof}
+
+\begin{remark}[Classes first, residue second]
+\label{rem:ric-order}
+The same insertion can be made in the other order. Drop site classes for
+brevity and let
+$z(\bm k;\bm x)=\sum_y\eqm(y)\prod_i e^{-H_{k_i}(x_i,y)}$. Then
+\[
+\eqm(y)\prod_i\rho(k_i\mid x_i,y)
+=\underbrace{z(\bm k;\bm x)\prod_i\rho_{k_i}}_{\text{classes given
+existing residues}}\;\cdot\;
+\underbrace{\frac{\eqm(y)\prod_i e^{-H_{k_i}(x_i,y)}}{z(\bm k;\bm x)}}
+_{\text{conditional Boltzmann residue}} .
+\]
+The residue is drawn from its Potts conditional, as in
+\cref{thm:revcond}. What changes is that the classes are not drawn from
+their base weights alone: the factor $z$ favors sets of partners that
+some residue can satisfy at once.
+\end{remark}
+
+\subsection{Why the classes must see the residues}
+\label{sec:ric-nogo}
+
+\begin{lemma}[Gram]
+\label{lem:ric-gram}
+Let $h>0$ be a weight on a countable set $\Gamma$, let
+$v:X\times\Gamma\to(0,\infty)$, and suppose that for all
+$\alpha,\beta\in X$, including $\alpha=\beta$,
+$\sum_\gamma h(\gamma)v(\alpha,\gamma)v(\beta,\gamma)=A(\alpha)B(\beta)
+<\infty$. Then $v(\alpha,\gamma)=s(\alpha)\,t(\gamma)$ for some positive
+$s$ and $t$.
+\end{lemma}
+\begin{proof}
+The left side is symmetric, so $A(\alpha)B(\beta)=A(\beta)B(\alpha)$ and
+$B=\kappa A$ with $\kappa>0$. The vectors
+$u_\alpha=v(\alpha,\cdot)/(\sqrt\kappa\,A(\alpha))$ satisfy
+$\langle u_\alpha,u_\beta\rangle_h=1$ for all $\alpha,\beta$. Hence
+$\|u_\alpha-u_\beta\|_h^2=1-2+1=0$, and $u_\alpha=t$ does not depend on
+$\alpha$.
+\end{proof}
+
+Call a coupling \emph{trivial} if $H(a,b)=\phi(a)+\psi(b)$. Such a term is
+a pair of single-site potentials and carries no interaction.
+
+\begin{theorem}[Independently drawn couplings are trivial]
+\label{thm:ric-nogo}
+Consider a marked TKF91 or TKF92 process in which each living site has a
+residue, and let $\omega$ collect every other variable that is fixed for
+life (site classes, keys, features, pair labels). Suppose that
+\begin{enumerate}[label=(\alph*)]
+\item indel rates do not depend on residues or on $\omega$;
+\item at fixed $\omega$ the residues evolve by an irreducible chain
+  reversible with respect to
+  \[
+  \prod_sf_{\omega,s}(x_s)\,
+  \exp\Bigl(-\sum_{s<s'}H_{ss'}(x_s,x_{s'})\Bigr),
+  \]
+  where $H_{ss'}$ is determined by the variables of $s$, $s'$ and their label,
+  and the $f_{\omega,s}>0$ are arbitrary;
+\item the variables of a newborn site are drawn \emph{independently of
+  the residues present}, from some $\kappa(\omega'\mid\omega)$.
+\end{enumerate}
+If the process is reversible, then any coupling $H$ by which a newborn
+can, with positive probability, be joined to both of two existing sites of
+the same class is trivial.
+\end{theorem}
+\begin{proof}
+Take the insertion of one site into a sequence of two sites of the same
+class, with $\omega\to\omega'$ joining the newborn to both by $H$. Let
+$q(y\mid x_1,x_2,\omega')$ be the insertion law of the newborn's residue,
+which is left arbitrary. With reversible law $P$ and indel rates $\iota$
+and $\delta$,
+\[
+P(x_1,x_2,\omega)\,\iota\,\kappa(\omega'\mid\omega)\,
+q(y\mid x_1,x_2,\omega')=P(x_1,x_2,y,\omega')\,\delta .
+\]
+Sum over $y$. Neither $\iota$, $\kappa$ nor $\delta$ depends on
+$x_1$ or $x_2$, so
+$\sum_yP(x_1,x_2,y\mid\omega')=P(x_1,x_2\mid\omega)$ for this particular
+$\omega'$. By (b) both sides are Potts laws. The factor
+$e^{-H_{12}(x_1,x_2)}$ appears on both sides and cancels, leaving
+\[
+\sum_yf_{\omega',3}(y)\,e^{-H(x_1,y)}\,e^{-H(x_2,y)}=A(x_1)\,B(x_2).
+\]
+\Cref{lem:ric-gram} with $v=e^{-H}$ gives $e^{-H(a,y)}=s(a)\,t(y)$.
+\end{proof}
+
+Independence in (c) is what makes consistency hold separately for each
+$\omega'$. \Cref{defn:ric} violates (c) and so needs consistency only
+\emph{averaged} over the labels of the deleted site, which
+\cref{prop:ric-projective} supplies for arbitrary interacting
+couplings.
+
+\begin{corollary}
+\label{cor:ric-nogo}
+Under the hypotheses of \cref{thm:ric-nogo}, the following are reversible
+only if their couplings are trivial:
+\begin{enumerate}[label=(\roman*)]
+\item interaction classes drawn i.i.d.\ from base weights, for every
+  class of positive weight, even with the newborn's residue drawn from
+  its exact Potts conditional;
+\item the \TKFDP\ of \cref{defn:tkfdp} with i.i.d.\ keys, unbounded
+  tables and couplings $H_{cc'}$ that do not depend on table size;
+\item the IBP variant of \cref{sec:tkfdp-ibp}, likewise.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+In each case two existing sites of a class $c$ of positive weight and a
+newborn of class $c'$ are joined through the same coupling with positive
+probability: in (i) both labels equal $k$; in (ii), conditionally on the
+stick-breaking weights, all three keys agree;
+in (iii) all three sites own a common feature.
+\end{proof}
+
+\begin{remark}[Relation to the order rule]
+\label{rem:ric-orderrule}
+Because the $f_{\omega,s}$ are arbitrary and may depend on the whole
+table, \cref{cor:ric-nogo}(ii) sharpens \cref{prop:capk}. That proposition
+says single-site repair fails \emph{generically} beyond pairs. For a table
+whose two survivors share a site class it fails \emph{always}, unless
+there was no interaction to begin with. The order rule
+(\cref{prop:orderrule}) escapes by letting the higher-order potentials
+change with table size, which gives up a fixed pairwise $H$.
+\Cref{defn:ric} escapes by giving up (c) and keeps $H$ fixed.
+\end{remark}
+
+\begin{theorem}[The constraint is necessary]
+\label{thm:ric-necessary}
+Consider any family with pairwise weights,
+\[
+P_n(\bm\alpha,g)=\frac1{Z_n}\prod_sh_n(\alpha_s)\prod_{s<s'}
+w_{g_{ss'}}\,e^{-H_{g_{ss'}}(\alpha_s,\alpha_{s'})},
+\]
+with $h_n>0$ allowed to vary with $n$ and $w$ and $H$ fixed. If $P_3$
+marginalizes to $P_2$ when a site is dropped with its labels, then
+$\sum_kw_ke^{-H_k(\alpha,\beta)}=\sigma(\alpha)\,\sigma(\beta)$ for some
+$\sigma>0$. Absorbing $\sigma$ into the single-site factors puts the
+family in the form \cref{eq:ric-law}, with \cref{eq:ric-unity} satisfied.
+\end{theorem}
+\begin{proof}
+Let $M(\alpha,\beta)=\sum_kw_ke^{-H_k(\alpha,\beta)}$, which is symmetric.
+Dropping site $3$ from $P_3$ with its labels multiplies the pair weight of
+$\{1,2\}$ by $h_3(\alpha_1)h_3(\alpha_2)\sum_\gamma h_3(\gamma)
+M(\alpha_1,\gamma)M(\alpha_2,\gamma)$, up to a constant. For this to equal
+$P_2$ the sum must have the form $A(\alpha_1)B(\alpha_2)$, and
+\cref{lem:ric-gram} gives $M(\alpha,\gamma)=s(\alpha)t(\gamma)$. Symmetry
+makes $t$ a multiple of $s$. Setting $H'_k=H_k+\log\sigma(\alpha)
++\log\sigma(\beta)$ and $h'_n=h_n\sigma^{n-1}$ leaves $P_n$ unchanged and
+gives $\sum_kw_ke^{-H'_k}=1$. Consistency then forces
+$h'_n/\sum h'_n$ to be the same for $n=2$ and $n=3$.
+\end{proof}
+
+\subsection{Escaping the impossibility triangle}
+\label{sec:ric-triangle}
+
+\Cref{thm:triangle} says that a cap-2 table model cannot be reversible
+(R), have a lone law that depends only on a site's class (I), and let a
+partner shift a class's composition (F). Its proof uses the premise that
+partners are assigned without regard to residue. Here that premise is
+dropped and all three hold. (R) is \cref{thm:ric-reversible}. For (I), a
+site alone, or with its labels unknown, has law $\eqm^{(c)}$. For (F), the
+composition of a class-$c$ site \emph{given} that it carries a label $k$
+to a class-$c'$ site is
+\begin{equation}
+\label{eq:ric-shift}
+\eqm_k(a)=\eqm^{(c)}(a)\sum_b\eqm^{(c')}(b)\,e^{-H_k(a,b)},
+\qquad
+\sum_k\rho_k\,\eqm_k=\eqm^{(c)} ,
+\end{equation}
+which differs between labels, subject only to averaging back to the
+background. A disulfide class can be cysteine-rich because cysteines are
+the residues that draw it. The Sinkhorn side potentials of
+\cref{sec:sinkhorn-suppl} are not needed, although classes balanced in
+that sense ($\eqm_k=\eqm$ for every $k$) are allowed.
+
+\subsection{The neutral class, sparsity and frustration}
+\label{sec:ric-neutral}
+
+Most pairs of residues in a protein do not interact, so most of the weight
+belongs on a neutral class. Let the contact classes $k\ge1$ have total
+weight $q$ and relative weights $w_k$, and let
+$\mathcal S(a,b)=\sum_{k\ge1}w_ke^{-H_k(a,b)}$. Then \cref{eq:ric-unity}
+\emph{determines} the neutral class:
+\begin{equation}
+\label{eq:ric-neutral}
+e^{-H_0(a,b)}=\frac{1-q\,\mathcal S(a,b)}{1-q},
+\qquad\text{feasible iff}\qquad q\max_{a,b}\mathcal S(a,b)<1 .
+\end{equation}
+
+\begin{proposition}[When neutral means zero]
+\label{prop:ric-neutral}
+$H_0\equiv0$ if and only if $\mathcal S\equiv1$, that is, if and only if
+the contact classes balance among themselves. Otherwise
+$H_0(a,b)=q\,(\mathcal S(a,b)-1)+O(q^2)$, and the total neutral field on a
+site from $n-1$ others is
+\begin{equation}
+\label{eq:ric-field}
+\sum_{s'}H_0(a,x_{s'})\approx(n-1)\,q\Bigl(\sum_b\hat\eqm(b)\,
+\mathcal S(a,b)-1\Bigr),
+\end{equation}
+where $\hat\eqm$ is the composition of the others. If every contact class
+is Sinkhorn-balanced this vanishes at $\hat\eqm=\eqm$.
+\end{proposition}
+\begin{proof}
+Expand \cref{eq:ric-neutral} in $q$. For the last claim,
+$\sum_b\eqm(b)e^{-H_k(a,b)}=1$ for each balanced $k$.
+\end{proof}
+
+So with $d=(n-1)q$ contacts per residue, a neutral pair is coupled at
+$O(d/n)$ and the neutral background sums to an $O(d)$ field that depends on
+its neutral partners only through their composition. It costs $O(A^2)$ per
+site to evaluate from residue counts. Several distinct neutral classes add
+nothing, since classes with equal $H$ can be merged.
+
+Multiplying \cref{eq:ric-unity} by $\eqm\otimes\eqm$ gives an equivalent
+statement in terms of the pair stationaries
+$\eqm_k(a,b)=\eqm(a)\eqm(b)e^{-H_k(a,b)}$:
+\begin{equation}
+\label{eq:ric-washout}
+\sum_{k}\rho_k\,\eqm_k(a,b)=\eqm(a)\,\eqm(b).
+\end{equation}
+\emph{Pooled over all pairs, coupling washes out exactly.} Attraction in
+some classes is paid for by repulsion in others or in the neutral class.
+The companion paper on coupled substitution models reports a
+partial version of this among contacts alone, where interaction classes that are
+individually coupled largely cancel when pooled.
+
+\paragraph{Frustration.} Neutral-majority labels suppress frustration in two
+ways. First, frustration needs cycles, and at contact probability $q=d/n$
+the label graph is locally tree-like: with independent base weights the
+expected number of closed contact triangles is
+$\binom n3q^3\approx d^3/6$, against $nd/2$ contacts. Second, the graph law
+$Z(g)\prod\rho_{g}$ of \cref{prop:ric-potts}(ii) reweights each
+graph by its own partition function, so graphs whose couplings cannot be
+satisfied together are penalized.
+
+\paragraph{Contacts are dense in the limit.} Any model whose labels are
+exchangeable across sites has expected degree proportional to $n$, by the
+Aldous--Hoover representation~\citep{aldous1981arrays,orbanzroy2015}, and
+this one has $d=(n-1)q$. The \TKFDP\ shares the property: two sites share a
+key with probability $1/(1+\alpha_z)$ at every length. In both models $q$
+is best read as a contact density for proteins of the length being
+studied. Exchangeable random measures give sparse
+graphs~\citep{caronfox2017} at the cost of a more elaborate birth process.
+
+\subsection{Why not a partition}
+\label{sec:ric-partition}
+
+\Cref{cor:ric-nogo}(ii) rules out interacting pairwise tables under
+i.i.d.\ keys. \Cref{app:tkfdp} avoids the problem by capping tables at two
+guests, but a cap is itself incompatible with i.i.d.\ keys.
+
+\begin{proposition}[Caps are not projective]
+\label{prop:ric-cap}
+\begin{enumerate}[label=(\roman*)]
+\item Let $\{\Pi_n\}_{n\ge1}$ be exchangeable random partitions of
+  $\{1,\dots,n\}$, consistent under deletion, with all blocks of size at
+  most $B$. Then every block is almost surely a singleton.
+\item Under the size-$\{1,2\}$ Ewens prior, with weight
+  $\varepsilon=1/\alpha_z$ per pair, let $T_n$ be the total weight of
+  matchings of $n$ sites and $\varphi_n$ the probability that a given site
+  is paired. Then $T_n=T_{n-1}+(n-1)\varepsilon T_{n-2}$ and
+  \begin{equation}
+  \label{eq:ric-cap}
+  P_n(1\sim2)=\varepsilon\,(1-\varphi_n)(1-\varphi_{n-1}),
+  \qquad
+  \frac1{1-\varphi_n}=1+(n-1)\,\varepsilon\,(1-\varphi_{n-1}).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) Let $p=P(1\sim2)$, which by consistency does not depend on $n$. Site
+$1$ has at most $B-1$ blockmates, so
+$(n-1)p=\expect\sum_{j=2}^n\mathbf 1\{1\sim j\}\le B-1$ for every $n$, and
+$p=0$. (This is a special case of Kingman's representation
+theorem~\citep{kingman1978}.) (ii) Condition on whether site $n$ is
+unpaired or paired with one of the other $n-1$ sites to get the recursion.
+Then $1-\varphi_n=T_{n-1}/T_n$, and
+$P_n(1\sim2)=\varepsilon T_{n-2}/T_n
+=\varepsilon(1-\varphi_n)(1-\varphi_{n-1})$. Divide the recursion by
+$T_{n-1}$ for the last identity.
+\end{proof}
+
+The cap is therefore an approximation, controlled by $\varphi_n$ and not by
+$\alpha_z$ alone: it needs $\alpha_z\gg n$, so that few sites are paired.
+Where a large fraction of sites is paired it distorts the prior. At
+$\alpha_z=100$ two given sites pair with prior probability $0.0099$ when
+$n=2$ but $0.0025$ when $n=200$, where $\varphi_{200}=0.50$. At
+$\alpha_z=1000$ the corresponding values are $0.0010$ and $0.00073$, with
+$\varphi_{200}=0.15$.
+
+The underlying difficulty is that a partition is the wrong object. With
+i.i.d.\ keys, coupling is a deterministic function of site variables, so
+\cref{thm:ric-nogo} applies. With a cap, sites compete for partners and
+projectivity is lost. And any partition with larger tables makes coupling
+transitive, which protein contacts are not. Attaching the randomness to the
+\emph{pair} removes all three problems.
+
+The opposite error remains. \Cref{defn:ric} has little clustering: two
+contacts of a common residue are themselves in contact with probability of
+order $q$, whereas real contact maps close many triangles. Clustering can
+be restored without losing any result above, since $\nu$ and the site
+classes were arbitrary: let $c_s$ include a latent module or position,
+fixed at birth, and let $\rho_k^{cc'}$ favor contacts within a module.
+\Cref{eq:ric-unity} must then hold for each pair of classes. This is the
+general form of an exchangeable labeled graph with i.i.d.\ site
+variables. The DP and IBP correspond to the degenerate case in which the
+label is a function of the two site variables, where
+\cref{eq:ric-unity} has a single term and forces $H\equiv0$.
+
+\subsection{Extensions}
+\label{sec:ric-extensions}
+
+\paragraph{Locality within fragments.} Labels cannot depend on current
+sequence separation, which later indels change. They can depend on
+anything fixed at birth. A TKF92 fragment is inserted and deleted whole,
+so the joint law of residues and labels \emph{inside} a fragment may be
+arbitrary, for instance with class weights depending on offset to capture
+helix periodicity. \Cref{thm:ric-reversible} still holds with labels
+between fragments drawn from $\rho$, because deleting a fragment sums each
+of its external labels to one before its internal law is summed.
+
+\paragraph{Labels that change.} Let each pair redraw its label at rate
+$\zeta$ from $\rho(\cdot\mid\alpha_s,\alpha_{s'})$, using the current
+residues. By \cref{prop:ric-potts}(iv) this is a Gibbs step for $P_n$, so
+reversibility and projectivity are preserved. The rate $\zeta$ sets how
+long a contact persists, and $\zeta=0$ recovers \cref{defn:ric}.
+
+\paragraph{Learning the number of classes.} A Dirichlet process over
+contact classes, as for the Potts atoms of \cref{sec:gtr-potts}, lets $K$
+grow with the data. \Cref{eq:ric-neutral} then defines the neutral class
+after the contact classes, provided the feasibility bound is imposed.
+
+\subsection{Inference}
+\label{sec:ric-inference}
+
+\paragraph{What the data can say.} By \cref{prop:ric-potts}(iii) a single
+sequence carries no information about its couplings. All evidence comes from covariation between homologs, through
+the persistence of labels along the tree.
+
+\paragraph{Pairs.} Restricted to two sites, the process is a finite mixture
+of the two-site chains already in use:
+\begin{equation}
+\label{eq:ric-pair}
+P\bigl((a,c),(b,d);t\bigr)=\sum_k\rho_k\,\eqm_k(a,c)\,
+\bigl[e^{t\Q_k}\bigr]_{(a,c),(b,d)} .
+\end{equation}
+This is the mixture over interaction classes of the companion paper, with
+two additions: pairs not in contact are included, and
+\cref{eq:ric-washout} fixes the neutral component given $q$ and the
+contact components. It can serve as a composite likelihood over all pairs.
+It is not the exact pair marginal of the full process, because a third
+site can influence both. The boost corresponding to \cref{eq:M-boost} is
+$\bar M=\sum_k\rho_kM_k$, and
+\cref{eq:ric-unity} gives $\bar M=1$ at $t=0$, where the \TKFDP\ boost is
+the static ratio $\pj/(\eqm\otimes\eqm)$. Covariation is thus credited
+only when it is maintained over evolutionary time. With $\varepsilon M$
+replaced by $\bar M-1$, the 0-or-1-edge grammar of \cref{sec:f2-scfg}
+applies. The two models first differ when two edges share a site.
+
+\paragraph{Full likelihood.} Given complete residue paths, the prior and the
+jump terms factorize over pairs, but the exit rates in \cref{eq:ric-rate}
+are products over all partners of a site, so labels at a common site are
+not conditionally independent. Labels can be Gibbs-sampled one pair at a
+time. Alternatively, the fixed product-bridge bound of
+\cref{sec:fixed-bridge-elbo} extends to random labels. Take residue
+bridges independent across sites and labels independent across pairs, with
+$q_{ss'}(k)$ the variational label law. The expected exit rate still
+separates over partners, each factor of \cref{eq:fb-sep} becoming, in the
+sign convention of \cref{eq:ric-H},
+\begin{equation}
+\label{eq:ric-sep}
+\sum_kq_{ss'}(k)\sum_zp^{s'}_u(z)\,
+e^{-\frac12[H_k(b,z)-H_k(a,z)]},
+\end{equation}
+for a move $a\to b$ at $s$, because the labels $g_{ss'}$ for distinct $s'$
+are independent under the variational law. The telescoped jump term is
+linear in $q_{ss'}$.
+
+\paragraph{Unobserved residues.} The process is reversible but not lumpable.
+A residue that is born and dies within a branch modulates its partners
+while it lives, so the exact likelihood depends on the augmented indel
+history of \cref{sec:gravestone-scfg}, as for the \TKFDP\ with Potts
+tables. Scoring only pairs of aligned columns is an approximation here for
+the same reason as it is there.
+
+\subsection{Numerical checks}
+\label{sec:ric-checks}
+
+\paragraph{Exact enumeration.} On all states of up to four binary sites with
+two classes, three ternary sites with three classes, and three
+four-letter sites with two classes, with random kernels, detailed balance
+of the full substitution--insertion--deletion generator holds to a
+relative error of $9\times10^{-16}$. Drawing the labels independently from
+base weights instead, with Sinkhorn-balanced classes and the residue drawn
+from its exact conditional, violates detailed balance against the same
+target by factors of order one on some indel edges. Dropping a site from a
+four-site law reproduces the three-site law to $9\times10^{-16}$ when its
+labels are averaged. Freezing them instead changes some state
+probabilities by a factor of two, which is the effect behind
+\cref{prop:capk}.
+
+\paragraph{Feasibility with fitted classes.} The eight interaction classes
+fitted to trRosetta structural contacts in the companion paper were used as
+contact classes, with background $\eqm$ equal to their pooled composition.
+Cysteine pairs limit \cref{eq:ric-neutral}: $\mathcal S$ is $11.2$ for
+Cys--Cys and below $2$ for every other pair. A density of $d=4$ contacts
+per residue is feasible for $n>45$. At $n=200$ the neutral coupling then
+has mean magnitude $|H_0|=0.004$, reaching $0.23$ only for Cys--Cys, and the
+neutral stationary has mutual information $2\times10^{-5}$ nats, against a
+mean of $0.089$ nats for the contact classes. The neutral class is
+neutral for practical purposes.
+
+\paragraph{Simulation.} \Cref{tab:ric-sim} compares the two ways of drawing
+labels, with these classes, $q=0.05$ and about $80$ sites. In a reversible
+process the contacts lost to deletion must look like the contacts created
+by insertion. With residue-first births they do. With independent labels,
+new contacts are poorly matched and improve with age. Balancing each class
+first shrinks the discrepancy by a factor of about twenty, at the cost of
+property (F).
+
+\begin{table}[ht]
+\centering
+\caption{Mean log-odds $-H_k(x_s,x_{s'})$ of contacts at the moment they are
+created by an insertion and at the moment they are lost to a deletion, in
+simulations of about $80$ sites (constant immigration, so that length is
+Poisson, with substitutions about ten times as frequent as deletions).
+Means $\pm$ standard errors over $32$ runs, or $192$ for the first row. The
+last column is the exact equilibrium value,
+$\sum_{k\ge1}w_k\KL(\eqm_k\,\|\,\eqm\otimes\eqm)$, available only for the
+reversible process.}
+\label{tab:ric-sim}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Classes & Labels drawn & At birth & At death & Difference & Exact \\
+\midrule
+As fitted & residue first & $0.6076$ & $0.6073$ & $-0.0003\pm0.0005$ & $0.6071$\\
+As fitted & independently & $-0.1184$ & $0.1765$ & $\phantom{-}0.2949\pm0.0015$ & ---\\
+Balanced & residue first & $0.0766$ & $0.0765$ & $-0.0001\pm0.0006$ & $0.0769$\\
+Balanced & independently & $0.0553$ & $0.0712$ & $\phantom{-}0.0159\pm0.0006$ & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Range of correlations.} Along a contact of class $k$, information
+about a residue is transmitted by the centered channel $\tilde T_k$ of the
+conditional $T_k(a,b)=\Pr(x_{s'}=b\mid x_s=a,\,g_{ss'}=k)$. On a tree-like
+label graph with $d$ contacts per residue, second moments grow with
+distance only if $d\,r>1$, where $r$ is the spectral radius of
+$\sum_{k\ge1}w_k\,\tilde T_k\otimes\tilde T_k$. This is a Kesten--Stigum
+condition, the analog of the conjectured threshold for labeled stochastic
+block models~\citep{heimlicher2012}. The fitted classes give
+$1/r=12.8$, or $16.7$ after balancing. This is a heuristic estimate, but it
+suggests that at a few contacts per residue the couplings are too weak for
+long-range order, which favors local inference schemes.
+
+\subsection{Related constructions}
+\label{sec:ric-related}
+
+\paragraph{Random graphs.} \Cref{eq:ric-law} is a labeled stochastic block
+model~\citep{heimlicher2012} in which the blocks are amino acids and the
+labels are couplings. The key and feature variants of
+\cref{app:tkfdp} parallel the infinite relational
+model~\citep{kemp2006} and the latent feature relational
+model~\citep{miller2009}. The tension between dependence and
+marginal-consistency is known for networks: Shalizi and Rinaldo show that
+exponential random graph models are projective only under restrictive
+conditions~\citep{shalizi2013}. The reweighting by $Z(g)$ in
+\cref{prop:ric-potts}(ii) is the difference between a planted and a quenched
+ensemble in the statistical physics of random constraint
+problems~\citep{krzakala2009}.
+
+\paragraph{Birth and death.} Reversible birth--death dynamics for interacting
+points, with births at a conditional intensity and deaths at a constant
+rate, are standard for Gibbs point processes~\citep{garciakurtz2006}. The
+new ingredient needed for sequences is that the \emph{total} birth rate
+must not depend on the configuration, since otherwise the TKF alignment
+marginal is lost. That is the role of \cref{eq:ric-unity}. Models of
+evolving ecosystems introduce each new species with random interactions
+with some of the residents~\citep{shimada2014}, or fix random couplings
+between genotypes in advance~\citep{christensen2002}. These are driven by
+extinction dynamics and do not aim at reversibility. Joint models of
+social networks and actor attributes have been extended to actors who join
+and leave~\citep{huisman2003}, with those events treated as exogenous.
+
+\paragraph{Molecular evolution.} Structurally constrained models let every
+substitution depend on the whole sequence through a fixed contact map and
+statistical potentials, without
+indels~\citep{robinson2003,rodrigue2005}. Bayesian models of coevolving
+pairs sample which columns of a fixed alignment are
+coupled~\citep{meyer2019}. The TKF Structure Tree inserts and deletes
+coupled base pairs as units~\citep{Holmes2004}. The hidden Potts model
+places a Potts energy on the match columns of a
+profile~\citep{wilburneddy2020}. \Cref{defn:ric} differs from these in
+attaching couplings to pairs of residue lineages, which exist only while
+both lineages do.

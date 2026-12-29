@@ -13,8 +13,8 @@
 % tex/tkf-mixdom-whitepaper.tex and published alongside this
 % document. This file \inputs nothing from the submodule; the
 % submodule is pinned so the repository's code is available, not
-% its LaTeX. Its own appendices are the local appendix-tkfdp.tex
-% and appendix-infinite-phmm.tex.
+% its LaTeX. Its own appendices are the local appendix-tkfdp.tex,
+% appendix-infinite-phmm.tex and appendix-interaction-classes.tex.
 %
 % Build via:   ./build.sh --supp
 % =============================================================
@@ -422,6 +422,10 @@ SCFG, the SVI inference loop, and the pairwise alignment
 postprocessing landscape. \Cref{app:phmm} develops the infinite
 Pair HMM as the principled fixed point and the Gibbs, MH and
 replica-exchange MCMC sampler that draws from it.
+\Cref{app:ric} develops an alternative to the Dirichlet process, in
+which each pair of residues draws its own interaction class. It allows
+general pairwise Potts couplings and is exactly reversible under
+insertion and deletion.
 \end{abstract}
 
 \tableofcontents
@@ -451,6 +455,7 @@ $\Q, \Hh$ & generator and Potts coupling tensor & \S\ref{app:tkfdp} \\
 $N_a, N_g$ & alive / gravestone counts (TKF-DP) & \S\ref{app:tkfdp} \\
 $F_0, F_1, F_2$ & TKF92 Pair HMM 0/1/2-cell marginal partition functions & \S\ref{app:phmm} \\
 $\pi_{\!M}$ & CRP partition of Match cells (infinite Pair HMM) & \S\ref{app:phmm} \\
+$g_{ss'}, \rho(k\mid\alpha,\beta)$ & interaction class of a pair, and its edge kernel & \S\ref{app:ric} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -501,6 +506,13 @@ is its fixed point.
 % =============================================================
 
 \input{appendix-infinite-phmm.tex}
+
+% =============================================================
+\section{TKF with random interaction classes}
+\label{app:ric}
+% =============================================================
+
+\input{appendix-interaction-classes.tex}
 
 % =============================================================
 % Bibliography
